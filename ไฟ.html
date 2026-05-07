@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Memory Love</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Kanit',sans-serif;
+}
+
+body{
+    background:#fff2f6;
+    overflow:hidden;
+}
+
+/* ===== HEARTS ===== */
+.hearts{
+    position:fixed;
+    inset:0;
+    z-index:0;
+}
+
+.heart{
+    position:absolute;
+    color:#ff7ca9;
+    animation:float linear infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(110vh);opacity:0;}
+    10%{opacity:.7;}
+    100%{transform:translateY(-120vh);opacity:0;}
+}
+
+/* ===== PAGE ===== */
+.page{
+    position:absolute;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:2;
+    padding:18px;
+}
+
+.page.active{
+    display:flex;
+}
+
+/* ===== CARD ===== */
+.card{
+    width:100%;
+    max-width:520px;
+    background:#fff;
+    border-radius:32px;
+    padding:32px 24px;
+    box-shadow:0 20px 40px rgba(255,115,160,.13);
+}
+
+/* ===== TEXT ===== */
+.big-heart{
+    text-align:center;
+    font-size:58px;
+    color:#ff6699;
+}
+
+.title{
+    text-align:center;
+    font-size:31px;
+    font-weight:700;
+    color:#ff4b73;
+}
+
+.sub{
+    text-align:center;
+    color:#667085;
+    font-size:18px;
+}
+
+.small{
+    text-align:center;
+    color:#98A2B3;
+    font-size:15px;
+}
+
+/* ===== PIN ===== */
+.pin-wrap{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:20px 0;
+}
+
+.pin{
+    width:48px;
+    height:58px;
+    border:2px solid #ddd;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:28px;
+    border-radius:14px;
+}
+
+/* ===== BUTTON ===== */
+.unlock-btn{
+    width:100%;
+    height:58px;
+    border:none;
+    border-radius:999px;
+    background:linear-gradient(90deg,#ff74ae,#ff3f63);
+    color:#fff;
+    font-size:22px;
+    font-weight:700;
+}
+
+/* ===== KEYPAD ===== */
+.keypad{
+    display:grid;
+    grid-template-columns:repeat(3,72px);
+    justify-content:center;
+    gap:12px;
+    margin-top:20px;
+}
+
+.key{
+    width:72px;
+    height:58px;
+    border:none;
+    border-radius:14px;
+    background:#fff0f5;
+    color:#ef476f;
+    font-size:26px;
+}
+
+/* ===== PHOTO ===== */
+.photo-card{
+    max-width:420px;
+    background:#fff;
+    border-radius:30px;
+    padding:22px;
+}
+
+.photo img{
+    width:100%;
+    border-radius:18px;
+}
+
+/* ===== MUSIC ===== */
+.music{
+    display:none;
+}
+
+/* ===== MOBILE ===== */
+@media(max-width:440px){
+.card{max-width:390px;padding:24px;}
+.pin{width:44px;height:54px;}
+.keypad{grid-template-columns:repeat(3,68px);}
+.key{width:68px;height:54px;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- เพลงพื้นหลัง -->
+<audio id="bgMusic" loop>
+<source src="https://raw.githubusercontent.com/Tanwa2263/song/5dc225656ee98220c43a17ebc486d3f6eaa5241e/song.mp3">
+</audio>
+
+<div class="hearts" id="hearts"></div>
+
+<!-- PAGE 1 -->
+<section class="page active" id="page1">
+
+<div class="card">
+
+<div class="big-heart">❤</div>
+<div class="title">ความทรงจำถูกล็อค</div>
+<div class="sub">ใส่รหัส PIN 6 หลัก</div>
+<div class="small">วันครบรอบ</div>
+
+<div class="pin-wrap">
+<div class="pin"></div><div class="pin"></div><div class="pin"></div>
+<div class="pin"></div><div class="pin"></div><div class="pin"></div>
+</div>
+
+<button class="unlock-btn">ปลดล็อค</button>
+
+<div class="keypad">
+<button class="key" onclick="press(1)">1</button>
+<button class="key" onclick="press(2)">2</button>
+<button class="key" onclick="press(3)">3</button>
+<button class="key" onclick="press(4)">4</button>
+<button class="key" onclick="press(5)">5</button>
+<button class="key" onclick="press(6)">6</button>
+<button class="key" onclick="press(7)">7</button>
+<button class="key" onclick="press(8)">8</button>
+<button class="key" onclick="press(9)">9</button>
+<div></div>
+<button class="key" onclick="press(0)">0</button>
+<button class="key" onclick="delPin()">⌫</button>
+</div>
+
+</div>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page" id="page2">
+
+<div class="photo-card">
+
+<div class="title">❤ Ruk na babeee</div>
+
+<div class="photo">
+<img src="https://raw.githubusercontent.com/Tanwa2263/mint/main/wawa.JP%20(1).jpg">
+</div>
+
+</div>
+
+</section>
+
+<script>
+
+/* ===== HEARTS ===== */
+const hearts=document.getElementById("hearts");
+
+for(let i=0;i<40;i++){
+const h=document.createElement("div");
+h.className="heart";
+h.innerHTML="❤";
+h.style.left=Math.random()*100+"vw";
+h.style.fontSize=(12+Math.random()*20)+"px";
+h.style.animationDuration=(6+Math.random()*10)+"s";
+hearts.appendChild(h);
+}
+
+/* ===== MUSIC (FIX) ===== */
+const music=document.getElementById("bgMusic");
+music.volume=1;
+
+function startMusic(){
+music.play().catch(()=>{});
+document.removeEventListener("click",startMusic);
+document.removeEventListener("keydown",startMusic);
+}
+
+document.addEventListener("click",startMusic);
+document.addEventListener("keydown",startMusic);
+
+/* ===== PIN ===== */
+let pin="";
+const correct="131268";
+
+function press(n){
+if(pin.length>=6)return;
+pin+=n;
+update();
+
+if(pin.length===6){
+if(pin===correct){
+next();
+}else{
+alert("รหัสไม่ถูกต้อง");
+pin="";
+update();
+}
+}
+}
+
+function delPin(){
+pin=pin.slice(0,-1);
+update();
+}
+
+function update(){
+document.querySelectorAll(".pin").forEach((b,i)=>{
+b.innerHTML=pin[i]?"•":"";
+});
+}
+
+/* ===== KEYBOARD FIX ===== */
+window.addEventListener("keydown",(e)=>{
+if(/^[0-9]$/.test(e.key)) press(e.key);
+if(e.key==="Backspace") delPin();
+});
+
+/* ===== PAGE ===== */
+function next(){
+document.getElementById("page1").classList.remove("active");
+document.getElementById("page2").classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
